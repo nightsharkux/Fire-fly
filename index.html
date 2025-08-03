@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <label>Location</label>
+<input type="text" name="location" id="location" required />
+
+<label>Offering Price (USD)</label>
+<input type="number" name="price" id="price" required min="1" />
+<div id="priceSuggestion" style="font-style: italic; color: gray;"></div>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fire Fly Agences</title>
+  <style>
+    :root {
+      --color-bg-light: #ffffff;
+      --color-bg-dark: #121212;
+      --color-primary: #007BFF;
+      --color-accent: #FFA500;
+      --color-text-light: #000;
+      --color-text-dark: #fff;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      --border-radius: 16px;
+    }
+
+    [data-theme="light"] {
+      background-color: var(--color-bg-light);
+      color: var(--color-text-light);
+    }
+
+    [data-theme="dark"] {
+      background-color: var(--color-bg-dark);
+      color: var(--color-text-dark);
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      margin: 0;
+      padding: 0;
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--color-primary);
+      padding: 1.5rem;
+      text-align: center;
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .container {
+      padding: 2rem;
+      max-width: 1000px;
+      margin: auto;
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 2rem;
+    }
+
+    form input,
+    form textarea,
+    form select {
+      display: block;
+      width: 100%;
+      margin-bottom: 1rem;
+      padding: 0.75rem;
+      border: 1px solid #ccc;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+    }
+
+    .ads {
+      margin: 2rem 0;
+      padding: 2rem;
+      background: var(--color-accent);
+      color: #000;
+      text-align: center;
+      font-weight: bold;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      background: var(--color-primary);
+      color: white;
+      margin-top: 2rem;
+    }
+
+    .theme-toggle {
+      margin-top: 1rem;
+      cursor: pointer;
+      background: var(--color-accent);
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: var(--border-radius);
+      font-weight: bold;
+    }
+
+    .report-section {
+      background: #f8d7da;
+      padding: 1.5rem;
+      border: 1px solid #f5c2c7;
+      color: #721c24;
+      margin-top: 2rem;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+    }
+
+    .listing {
+      display: flex;
+      align-items: center;
+      border: 1px solid #ddd;
+      padding: 1rem;
+      margin: 1rem 0;
+      background: #fff;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+    }
+
+    .listing-thumbnail {
+      width: 140px;
+      height: 100px;
+      background-color: #e0e0e0;
+      border-radius: var(--border-radius);
+      margin-right: 1rem;
+      flex-shrink: 0;
+      background-image: url('https://via.placeholder.com/140x100?text=No+Image');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .listing-content {
+      flex: 1;
+    }
+
+    .btn-add-listing {
+      display: block;
+      margin: 2rem auto;
+      padding: 0.75rem 2rem;
+      background-color: var(--color-primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--border-radius);
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Fire Fly Agences</h1>
+    <button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+  </header>
+
+  <div class="container">
+    <section id="listings">
+      <h2>Browse Listings</h2>
+      <div id="listingContainer"></div>
+      <p id="noListings">No listings yet.</p>
+    </section>
+
+    <button class="btn-add-listing" onclick="toggleForm()">Add a Listing</button>
+
+    <form id="listingForm" action="upload.php" method="POST" enctype="multipart/form-data" style="display: none;">
+      <h2>List Your Property</h2>
+
+      <label>Full Name</label>
+      <input type="text" name="name" required />
+
+      <label>Email</label>
+      <input type="email" name="email" required />
+
+      <label>Phone Number</label>
+      <input type="tel" name="phone" required />
+
+      <label>Property Description</label>
+      <textarea name="description" rows="5" required></textarea>
+
+      <label>Upload Images</label>
+      <input type="file" name="images[]" accept="image/*" multiple />
+
+      <label>Upload Video</label>
+      <input type="file" name="video" accept="video/*" />
+
+      <label>Upload Public Documents</label>
+      <input type="file" name="documents[]" accept=".pdf,.doc,.docx,.jpg,.png" multiple />
+
+      <button type="submit">Submit Listing</button>
+    </form>
+
+    <section class="ads">Ad Space 1</section>
+    <section class="ads">Ad Space 2</section>
+
+    <section class="report-section">
+      <h3>Report a Listing</h3>
+      <form onsubmit="handleReport(event)">
+        <label for="reportEmail">User Email to Report:</label>
+        <input type="email" id="reportEmail" required />
+        <label for="reason">Reason:</label>
+        <textarea id="reason" required></textarea>
+        <button type="submit">Report User</button>
+      </form>
+      <p id="reportMessage"></p>
+    </section>
+  </div>
+
+  <footer>
+    <p>&copy; 2025 Fire Fly Agences. All rights reserved.</p>
+    <p><small>Disclaimer: Fire Fly Agences is a listing platform only. We are not involved in negotiations, transactions, or property verification.</small></p>
+  </footer>
+
+  <script>
+    function toggleTheme() {
+      const html = document.documentElement;
+      html.setAttribute(
+        'data-theme',
+        html.getAttribute('data-theme') === 'light' ? 'dark' : 'light'
+      );
+    }
+
+    function toggleForm() {
+      const form = document.getElementById('listingForm');
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    const reportCounts = JSON.parse(localStorage.getItem('reportCounts') || '{}');
+
+    function handleReport(event) {
+      event.preventDefault();
+      const email = document.getElementById('reportEmail').value.trim().toLowerCase();
+      const reason = document.getElementById('reason').value.trim();
+      if (!email || !reason) return;
+
+      if (!reportCounts[email]) {
+        reportCounts[email] = 1;
+      } else {
+        reportCounts[email]++;
+      }
+
+      localStorage.setItem('reportCounts', JSON.stringify(reportCounts));
+
+      let message = `User ${email} has been reported. Total reports: ${reportCounts[email]}`;
+      if (reportCounts[email] >= 3) {
+        message += "\n⚠️ This user has reached the report threshold and will receive a warning.";
+      }
+
+      document.getElementById('reportMessage').textContent = message;
+      document.getElementById('reportEmail').value = '';
+      document.getElementById('reason').value = '';
+    }
+
+    const exampleListings = [
+      {
+        name: "Jane Doe",
+        phone: "+263 712 123 456",
+        description: "3-bedroom home with a garden in Hillside, Bulawayo."
+      },
+      {
+        name: "Tendai Ncube",
+        phone: "+263 773 987 654",
+        description: "Modern townhouse with 2 bathrooms in Kumalo."
+      }
+    ];
+
+    const listingContainer = document.getElementById("listingContainer");
+    const noListings = document.getElementById("noListings");
+
+    if (exampleListings.length > 0) {
+      noListings.style.display = 'none';
+      exampleListings.forEach(listing => {
+        const div = document.createElement('div');
+        div.className = 'listing';
+        div.innerHTML = `
+          <div class="listing-thumbnail"></div>
+          <div class="listing-content">
+            <strong>${listing.name}</strong><br>${listing.description}<br><small>Contact: ${listing.phone}</small>
+          </div>`;
+        listingContainer.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
